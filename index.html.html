@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FARM & PAZAR HESAP KİTAP — FİREBASE CANLI</title>
+  <style>
+    :root {
+      --bg-main: #0b0e14;
+      --bg-panel: #131822;
+      --bg-card: #181f2c;
+      --bg-input: #0e121a;
+      --border: #283246;
+      --text-main: #e2e8f0;
+      --text-muted: #8b9bb4;
+      --accent-gold: #f59e0b;
+      --accent-green: #10b981;
+      --accent-blue: #3b82f6;
+      --accent-red: #ef4444;
+      --accent-purple: #8b5cf6;
+      --accent-cyan: #06b6d4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); padding: 14px; font-size: 13px; }
+    .container { max-width: 1220px; margin: 0 auto; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.6); }
+
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; background: #0f131c; border-bottom: 1px solid var(--border); }
+    .header-title { font-size: 19px; font-weight: 800; color: var(--accent-gold); letter-spacing: 0.5px; }
+    .header-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .btn { border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); padding: 7px 12px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12px; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px; }
+    .btn:hover { filter: brightness(1.15); }
+    .btn-green { background: #059669; border-color: #10b981; color: #fff; }
+    .btn-blue { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    .btn-red { background: #991b1b; border-color: #ef4444; color: #fecaca; }
+    .btn-sm { padding: 5px 9px; font-size: 11px; }
+
+    .lock-badge { padding: 6px 11px; border-radius: 5px; font-weight: 700; font-size: 12px; cursor: pointer; border: 1px solid; }
+    .lock-badge.locked { background: rgba(239, 68, 68, 0.15); border-color: #ef4444; color: #fca5a5; }
+    .lock-badge.unlocked { background: rgba(16, 185, 129, 0.15); border-color: #10b981; color: #6ee7b7; }
+
+    .tabs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 10px 16px 0; background: #0d1118; border-bottom: 1px solid var(--border); }
+    .tab-btn { padding: 9px 15px; background: #141a24; border: 1px solid var(--border); border-bottom: none; border-radius: 6px 6px 0 0; color: var(--text-muted); cursor: pointer; font-weight: 700; font-size: 12px; transition: 0.15s; }
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active { background: var(--bg-panel); color: #fff; border-top: 2px solid var(--accent-gold); margin-bottom: -1px; padding-bottom: 10px; }
+    .tab-btn.cost-tab.active { border-top-color: var(--accent-red); color: #fca5a5; }
+
+    .content { padding: 16px; }
+    .top-info-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; color: var(--text-muted); font-size: 12px; }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; }
+    .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+    .stat-val { font-size: 20px; font-weight: 800; }
+    .val-cyan { color: var(--accent-cyan); }
+    .val-green { color: var(--accent-green); }
+    .val-gold { color: var(--accent-gold); }
+    .val-purple { color: #a78bfa; }
+    .val-red { color: #f87171; }
+
+    .form-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 14px; }
+    .form-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    input, select { background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 7px 9px; border-radius: 4px; font-size: 12px; outline: none; }
+    input:focus, select:focus { border-color: var(--accent-blue); }
+
+    .draft-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .draft-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag { background: #1e293b; border: 1px solid #334155; padding: 4px 8px; border-radius: 4px; font-size: 11px; display: inline-flex; align-items: center; gap: 6px; }
+    .tag button { background: none; border: none; color: #f87171; cursor: pointer; font-weight: bold; }
+
+    .sort-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .sort-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .sort-btn.active { background: var(--accent-blue); border-color: #60a5fa; color: #fff; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { background: #0f131c; color: var(--text-muted); font-size: 11px; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    td { padding: 10px 12px; border-bottom: 1px solid #1e2636; font-size: 12px; }
+    tr:hover { background: rgba(59, 130, 246, 0.08); cursor: pointer; }
+    tr.selected { background: rgba(59, 130, 246, 0.18); outline: 1px solid var(--accent-blue); }
+
+    .cost-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 820px) { .cost-grid { grid-template-columns: 1fr; } }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 999; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; width: 100%; max-width: 460px; padding: 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.7); }
+    .modal h3 { margin-bottom: 8px; color: var(--accent-gold); font-size: 16px; }
+    .modal p { color: var(--text-muted); font-size: 12px; margin-bottom: 12px; line-height: 1.5; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .pin-inputs { display: flex; justify-content: center; gap: 10px; margin: 14px 0; }
+    .pin-inputs input { width: 48px; height: 52px; text-align: center; font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="header-title">FARM & PAZAR HESAP KİTAP</div>
+      <div class="header-sub">Firebase Canlı Senkronizasyon • Karakter Premium / Genie / Hammer Maliyet Takibi</div>
+    </div>
+    <div class="header-actions">
+      <span id="syncStatus" style="font-size:11px; font-weight:700; color:#8b9bb4;">● Yerel Mod</span>
+      <button class="btn btn-sm" onclick="exportJSON()">💾 Yedek İndir</button>
+      <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">📂 Yükle</button>
+      <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJSON(event)" />
+      <div id="lockBadge" class="lock-badge locked" onclick="toggleLock()">🔒 İzleyici Modu (Şifre Gir)</div>
+    </div>
+  </div>
+
+  <div class="tabs-bar" id="tabsBar"></div>
+
+  <div class="content">
+    <div id="farmModuleView">
+      <div class="top-info-bar">
+        <span id="tabDesc">Sadece aktif sekmenin 24 saat drop & maliyet hesabını tutar. Satıra çift tıklayınca detay açılır.</span>
+        <button class="btn btn-red btn-sm" onclick="resetCurrentTab()">Sadece Bu Sekme Kayıtlarını Sıfırla</button>
+      </div>
+
+      <div class="cards-grid">
+        <div class="stat-card">
+          <div class="stat-label">AÇIK GÜN DROP TOPLAM</div>
+          <div class="stat-val val-cyan" id="statOpenDrop">0,00 TL</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">AÇIK GÜN TAHMİNİ NET</div>
+          <div class="stat-val val-green" id="statOpenNet">+0,00 TL</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="statTabTotalLabel">SEÇİLİ SEKME NET KÂR</div>
+          <div class="stat-val val-gold" id="statTabNet">+0,00 TL</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">KAYITLI GÜN</div>
+          <div class="stat-val val-purple" id="statSavedDays">0 Gün</div>
+        </div>
+      </div>
+
+      <div class="form-box">
+        <div class="form-row">
+          <div class="field" style="width:65px;">
+            <label>Gün</label>
+            <input type="number" id="inpDay" value="1" min="1" />
+          </div>
+          <div class="field" style="width:130px;">
+            <label>Tarih</label>
+            <input type="date" id="inpDate" />
+          </div>
+          <div class="field" style="min-width:165px;">
+            <label>İtem / Gelir Kalemi</label>
+            <select id="inpItemSelect" onchange="handleItemSelectChange()"></select>
+          </div>
+          <div class="field hidden" id="customItemWrap" style="min-width:140px;">
+            <label>Özel İtem Adı</label>
+            <input type="text" id="inpCustomItem" placeholder="Örn: Iron Belt" />
+          </div>
+          <div class="field" style="width:75px;">
+            <label>Adet</label>
+            <input type="number" id="inpQty" value="1" min="1" oninput="updateLiveCalc()" />
+          </div>
+          <div class="field" style="width:95px;">
+            <label>M Fiyatı</label>
+            <input type="number" id="inpMPrice" value="0" step="0.01" oninput="updateLiveCalc()" />
+          </div>
+          <div class="field" style="width:105px;">
+            <label>GB Kur (TL)</label>
+            <input type="number" id="inpGbRate" value="1200" step="1" oninput="updateLiveCalc()" />
+          </div>
+          <div class="field" style="width:115px;">
+            <label>Gün Maliyet (TL)</label>
+            <input type="number" id="inpDayCost" value="0" step="1" oninput="updateLiveCalc()" />
+          </div>
+        </div>
+
+        <div class="draft-bar">
+          <div style="font-size:12px;">
+            <span style="color:var(--text-muted);">Seçili İtem TL Değeri:</span>
+            <strong style="color:var(--accent-gold);" id="liveItemTL">0,00 TL</strong>
+            <span style="margin:0 8px; color:var(--border);">|</span>
+            <span style="color:var(--text-muted);">Açık Gün İtemi:</span>
+            <strong id="draftCount">0</strong>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn" onclick="clearDraft()">Açık Günü Temizle</button>
+            <button class="btn btn-blue" onclick="addItemToDraft()">+ İtemi Güne Ekle</button>
+            <button class="btn btn-green" onclick="saveDayRecord()">GÜNÜ KAYDET</button>
+          </div>
+        </div>
+
+        <div class="draft-tags" id="draftTags"></div>
+      </div>
+
+      <div class="sort-bar">
+        <div class="sort-btns">
+          <span style="font-size:11px; color:var(--text-muted); font-weight:700;">SIRALA:</span>
+          <button class="btn btn-sm sort-btn active" data-sort="date_desc" onclick="setSort('date_desc')">Yakın Tarihten Uzak Tarihe</button>
+          <button class="btn btn-sm sort-btn" data-sort="day_asc" onclick="setSort('day_asc')">1. Gün -&gt; Son Gün</button>
+          <button class="btn btn-sm sort-btn" data-sort="profit_desc" onclick="setSort('profit_desc')">En Kârlı Günden</button>
+        </div>
+        <button class="btn btn-red btn-sm" onclick="deleteSelectedRow()">Seçili Günü Sil</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Gün</th>
+              <th>Tarih</th>
+              <th>Çıkan İtemler (Çift Tıkla Detay Gör)</th>
+              <th>Drop Toplam TL</th>
+              <th>Günlük Maliyet</th>
+              <th>Net Kâr</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="costModuleView" class="hidden">
+      <div class="top-info-bar">
+        <span>Karakter bazlı Premium, Genie ve Genie Hammer sabit giderlerini hesaplayıp günlük masraf kayıtlarını tutar.</span>
+        <button class="btn btn-red btn-sm" onclick="resetCostRecords()">Masraf Kayıtlarını Sıfırla</button>
+      </div>
+
+      <div class="cards-grid">
+        <div class="stat-card">
+          <div class="stat-label">KARAKTER GÜNLÜK SABİT GİDER</div>
+          <div class="stat-val val-gold" id="costCardDailyFixed">0,00 TL / Gün</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">TOPLAM EKSTRA MASRAF KAYDI</div>
+          <div class="stat-val val-red" id="costCardTotalExtra">0,00 TL</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">TÜM SLOTLAR BRÜT NET KÂR</div>
+          <div class="stat-val val-cyan" id="costCardAllFarmNet">0,00 TL</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">MASRAFLAR DÜŞÜLMÜŞ GENEL NET</div>
+          <div class="stat-val val-green" id="costCardGrandNet">0,00 TL</div>
+        </div>
+      </div>
+
+      <div class="cost-grid">
+        <div class="form-box" style="margin-bottom:0;">
+          <h4 style="color:var(--accent-gold); margin-bottom:10px; font-size:13px;">⚙️ Karakter Sabit Gider Hesaplayıcı (Premium / Genie / Hammer)</h4>
+          <div class="form-row">
+            <div class="field" style="flex:1; min-width:130px;">
+              <label>Karakter / Parti Adı</label>
+              <input type="text" id="charName" value="Ana Farm Karakteri" oninput="calcCharFixedCost()" />
+            </div>
+            <div class="field" style="width:95px;">
+              <label>GB Kur (TL)</label>
+              <input type="number" id="costGbRate" value="1200" oninput="calcCharFixedCost()" />
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:10px;">
+            <div class="field" style="flex:1;">
+              <label>Premium Fiyatı (TL)</label>
+              <input type="number" id="premPrice" value="950" oninput="calcCharFixedCost()" />
+            </div>
+            <div class="field" style="width:95px;">
+              <label>Süre (Gün)</label>
+              <input type="number" id="premDays" value="30" min="1" oninput="calcCharFixedCost()" />
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:10px;">
+            <div class="field" style="flex:1;">
+              <label>Günlük Genie Kullanımı (Paket)</label>
+              <input type="number" id="genieDailyPack" value="2" step="0.5" oninput="calcCharFixedCost()" />
+            </div>
+            <div class="field" style="flex:1;">
+              <label>1 Paket Genie Fiyatı (TL)</label>
+              <input type="number" id="geniePackPrice" value="65" oninput="calcCharFixedCost()" />
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:10px;">
+            <div class="field" style="flex:1;">
+              <label>Günlük Genie Hammer (Paket)</label>
+              <input type="number" id="hammerDailyPack" value="1" step="0.5" oninput="calcCharFixedCost()" />
+            </div>
+            <div class="field" style="flex:1;">
+              <label>1 Paket Hammer Fiyatı (TL)</label>
+              <input type="number" id="hammerPackPrice" value="75" oninput="calcCharFixedCost()" />
+            </div>
+          </div>
+
+          <div class="draft-bar">
+            <div>
+              <div style="font-size:11px; color:var(--text-muted);">Hesaplanan Günlük Toplam Maliyet:</div>
+              <strong style="font-size:16px; color:var(--accent-gold);" id="charDailyTotalText">236,67 TL / Gün</strong>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-blue btn-sm" onclick="applyFixedCostToFarm()">Farm Gün Maliyetine Aktar</button>
+              <button class="btn btn-green btn-sm" onclick="saveFixedCostAsRecord()">Gider Olarak Kaydet</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-box" style="margin-bottom:0;">
+          <h4 style="color:#f87171; margin-bottom:10px; font-size:13px;">🧾 Günlük Masraf & Harcama Defteri</h4>
+          <div class="form-row">
+            <div class="field" style="width:130px;">
+              <label>Tarih</label>
+              <input type="date" id="costDate" />
+            </div>
+            <div class="field" style="flex:1; min-width:150px;">
+              <label>Masraf Kategorisi</label>
+              <select id="costCategory">
+                <option value="DC / War / Switch Premium">DC / War / Switch Premium</option>
+                <option value="Genie Paketi">Genie Paketi</option>
+                <option value="Genie Hammer">Genie Hammer</option>
+                <option value="Pot / Mana / TS / Kitap">Pot / Mana / TS / Kitap</option>
+                <option value="RPR / VIP Key / Peri / Oto Loot">RPR / VIP Key / Peri / Oto Loot</option>
+                <option value="Elektrik / İnternet / Proxy">Elektrik / İnternet / Proxy</option>
+                <option value="Diğer Karakter Gideri">Diğer Karakter Gideri</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:10px;">
+            <div class="field" style="width:110px;">
+              <label>Para Birimi</label>
+              <select id="costCurrency">
+                <option value="TL">TL (₺)</option>
+                <option value="M">Oyun İçi M</option>
+              </select>
+            </div>
+            <div class="field" style="flex:1;">
+              <label>Tutar (TL veya M)</label>
+              <input type="number" id="costAmount" value="0" step="0.01" />
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:10px;">
+            <div class="field" style="flex:1;">
+              <label>Açıklama / Karakter Notu</label>
+              <input type="text" id="costNote" placeholder="Örn: 2x Genie + 1x Hammer alındı" />
+            </div>
+          </div>
+
+          <div class="draft-bar">
+            <span style="font-size:11px; color:var(--text-muted);">* M seçilirse üstteki GB Kur üzerinden TL'ye çevrilir.</span>
+            <button class="btn btn-red" onclick="addCostRecord()">+ Masraf Kaydı Ekle</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tarih</th>
+              <th>Kategori</th>
+              <th>Açıklama</th>
+              <th>Orijinal Tutar</th>
+              <th>TL Karşılığı</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="costTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal" style="max-width:360px; text-align:center;">
+    <h3>🔐 Yönetici Şifresi (4 Haneli PIN)</h3>
+    <p>Veri eklemek, silmek veya sıfırlamak için 4 haneli şifrenizi girin.<br><small>(Varsayılan şifre: <b>1453</b>)</small></p>
+    <div class="pin-inputs">
+      <input type="password" maxlength="1" class="pin-box" oninput="handlePinInput(this, 0)" onkeydown="handlePinKey(event, 0)" />
+      <input type="password" maxlength="1" class="pin-box" oninput="handlePinInput(this, 1)" onkeydown="handlePinKey(event, 1)" />
+      <input type="password" maxlength="1" class="pin-box" oninput="handlePinInput(this, 2)" onkeydown="handlePinKey(event, 2)" />
+      <input type="password" maxlength="1" class="pin-box" oninput="handlePinInput(this, 3)" onkeydown="handlePinKey(event, 3)" />
+    </div>
+    <div id="pinErrorMsg" style="color:#f87171; font-size:12px; min-height:18px;"></div>
+    <div class="modal-actions" style="justify-content:center;">
+      <button class="btn" onclick="closeModal('pinModal')">İptal</button>
+      <button class="btn btn-green" onclick="verifyPin()">Kilidi Aç</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <h3 id="detailTitle">Gün Detayı</h3>
+    <div id="detailBody" style="font-size:12px; line-height:1.7;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-blue" onclick="closeModal('detailModal')">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_ADMIN_PIN = "1453";
+
+  const ITEM_PRESETS = {
+    gb: ["1 GB Satışı", "10M Nakit", "50M Nakit", "GB Alım-Satım Farkı", "Diğer (Özel Yaz)"],
+    pazar: ["Raptor (+1/+7)", "Shard (+1/+7)", "Iron Bow (+1/+7)", "Hell Breaker", "Silver Bar", "Old Takı", "Diğer (Özel Yaz)"],
+    evil: ["Exp Raptor", "Raptor", "Exp Shard", "Shard", "Exp İB", "İB", "Yan Exp Eşyalar", "Bus / Bes", "Diğer (Özel Yaz)"],
+    default: ["Raptor", "Shard", "İB", "Bus / Bes", "Silver Bar", "Chitin / Shell", "Diğer (Özel Yaz)"]
+  };
+
+  let state = {
+    tabs: [
+      { id: "gb", name: "1. GB Havuzu (Ayrı)", type: "farm", desc: "GB alım-satım ve nakit havuz hareketlerini ayrı tutar." },
+      { id: "pazar", name: "2. İtem Pazar (Ayrı)", type: "farm", desc: "Pazar al-sat kâr ve item maliyetlerini ayrı tutar." },
+      { id: "evil", name: "3. Evil Wizard (Ayrı)", type: "farm", desc: "Sadece Evil Wizard 24 saat drop & maliyet hesabını tutar." },
+      { id: "cost", name: "4. Masraf & Maliyet (Ayrı)", type: "cost", desc: "Karakter Premium, Genie, Genie Hammer ve sabit masraf kayıtları." }
+    ],
+    activeTabId: "evil",
+    records: [],
+    costRecords: [],
+    draftItems: [],
+    sortBy: "date_desc",
+    selectedRowId: null,
+    isUnlocked: false
+  };
+
+  let isApplyingRemoteState = false;
+
+  function persistAll(skipCloud = false) {
+    localStorage.setItem("kofarm_fb_v1", JSON.stringify({
+      tabs: state.tabs,
+      records: state.records,
+      costRecords: state.costRecords
+    }));
+    if (!skipCloud && !isApplyingRemoteState && typeof window.pushCloudState === "function") {
+      window.pushCloudState({
+        tabs: state.tabs,
+        records: state.records,
+        costRecords: state.costRecords,
+        updatedAt: Date.now()
+      });
+    }
+  }
+
+  window.applyCloudState = function(cloudData) {
+    if (!cloudData || typeof cloudData !== "object") return;
+    isApplyingRemoteState = true;
+    if (Array.isArray(cloudData.tabs) && cloudData.tabs.length > 0) state.tabs = cloudData.tabs;
+    state.records = Array.isArray(cloudData.records) ? cloudData.records : [];
+    state.costRecords = Array.isArray(cloudData.costRecords) ? cloudData.costRecords : [];
+    persistAll(true);
+    renderTabs();
+    const activeTab = state.tabs.find(t => t.id === state.activeTabId);
+    if (activeTab && activeTab.type === "cost") {
+      renderCostTab();
+    } else {
+      suggestNextDay();
+      renderFarmTab();
+    }
+    isApplyingRemoteState = false;
+  };
+
+  function init() {
+    const saved = localStorage.getItem("kofarm_fb_v1");
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.tabs) state.tabs = parsed.tabs;
+        if (parsed.records) state.records = parsed.records;
+        if (parsed.costRecords) state.costRecords = parsed.costRecords;
+      } catch (e) {}
+    }
+
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("inpDate").value = today;
+    document.getElementById("costDate").value = today;
+
+    renderTabs();
+    switchTab(state.activeTabId);
+    calcCharFixedCost();
+  }
+
+  function requireAuth(callback) {
+    if (state.isUnlocked) {
+      callback();
+      return;
+    }
+    window._pendingAuthAction = callback;
+    openPinModal();
+  }
+
+  function toggleLock() {
+    if (state.isUnlocked) {
+      state.isUnlocked = false;
+      updateLockUI();
+    } else {
+      window._pendingAuthAction = null;
+      openPinModal();
+    }
+  }
+
+  function openPinModal() {
+    document.getElementById("pinErrorMsg").textContent = "";
+    const boxes = document.querySelectorAll(".pin-box");
+    boxes.forEach(b => b.value = "");
+    document.getElementById("pinModal").classList.add("open");
+    setTimeout(() => boxes[0].focus(), 50);
+  }
+
+  function handlePinInput(el, idx) {
+    el.value = el.value.replace(/[^0-9]/g, "");
+    const boxes = document.querySelectorAll(".pin-box");
+    if (el.value && idx < 3) boxes[idx + 1].focus();
+    if (idx === 3 && el.value) verifyPin();
+  }
+
+  function handlePinKey(e, idx) {
+    const boxes = document.querySelectorAll(".pin-box");
+    if (e.key === "Backspace" && !boxes[idx].value && idx > 0) {
+      boxes[idx - 1].focus();
+    } else if (e.key === "Enter") {
+      verifyPin();
+    }
+  }
+
+  function verifyPin() {
+    const entered = Array.from(document.querySelectorAll(".pin-box")).map(b => b.value).join("");
+    if (entered === DEFAULT_ADMIN_PIN) {
+      state.isUnlocked = true;
+      updateLockUI();
+      closeModal("pinModal");
+      if (typeof window._pendingAuthAction === "function") {
+        const fn = window._pendingAuthAction;
+        window._pendingAuthAction = null;
+        fn();
+      }
+    } else {
+      document.getElementById("pinErrorMsg").textContent = "Hatalı şifre! Tekrar deneyin.";
+      document.querySelectorAll(".pin-box").forEach(b => b.value = "");
+      document.querySelectorAll(".pin-box")[0].focus();
+    }
+  }
+
+  function updateLockUI() {
+    const badge = document.getElementById("lockBadge");
+    if (state.isUnlocked) {
+      badge.className = "lock-badge unlocked";
+      badge.textContent = "🔓 Yönetici Modu (Kilitle)";
+    } else {
+      badge.className = "lock-badge locked";
+      badge.textContent = "🔒 İzleyici Modu (Şifre Gir)";
+    }
+  }
+
+  function renderTabs() {
+    const bar = document.getElementById("tabsBar");
+    bar.innerHTML = "";
+    state.tabs.forEach(tab => {
+      const btn = document.createElement("button");
+      btn.className = "tab-btn" + (tab.id === state.activeTabId ? " active" : "") + (tab.type === "cost" ? " cost-tab" : "");
+      btn.textContent = tab.name;
+      btn.onclick = () => switchTab(tab.id);
+      bar.appendChild(btn);
+    });
+
+    const addBtn = document.createElement("button");
+    addBtn.className = "tab-btn";
+    addBtn.style.color = "#60a5fa";
+    addBtn.textContent = "+ Yeni Slot Ekle";
+    addBtn.onclick = () => requireAuth(addNewCustomTab);
+    bar.appendChild(addBtn);
+  }
+
+  function addNewCustomTab() {
+    const name = prompt("Yeni slot / sekme adı girin (Örn: 5. Dark Stone (Ayrı)):");
+    if (!name || !name.trim()) return;
+    const id = "slot_" + Date.now();
+    state.tabs.push({
+      id,
+      name: name.trim(),
+      type: "farm",
+      desc: `${name.trim()} modülünün 24 saat drop ve maliyet kayıtları.`
+    });
+    persistAll();
+    switchTab(id);
+  }
+
+  function switchTab(tabId) {
+    state.activeTabId = tabId;
+    state.selectedRowId = null;
+    state.draftItems = [];
+    renderTabs();
+
+    const tab = state.tabs.find(t => t.id === tabId);
+    if (tab && tab.type === "cost") {
+      document.getElementById("farmModuleView").classList.add("hidden");
+      document.getElementById("costModuleView").classList.remove("hidden");
+      renderCostTab();
+    } else {
+      document.getElementById("costModuleView").classList.add("hidden");
+      document.getElementById("farmModuleView").classList.remove("hidden");
+      document.getElementById("tabDesc").textContent = tab ? tab.desc : "";
+      document.getElementById("statTabTotalLabel").textContent = `${tab ? tab.name.toUpperCase() : "SEKME"} NET KÂR`;
+      populateItemSelect(tabId);
+      suggestNextDay();
+      renderFarmTab();
+    }
+  }
+
+  function populateItemSelect(tabId) {
+    const sel = document.getElementById("inpItemSelect");
+    const list = ITEM_PRESETS[tabId] || ITEM_PRESETS.default;
+    sel.innerHTML = list.map(i => `<option value="${i}">${i}</option>`).join("");
+    handleItemSelectChange();
+  }
+
+  function handleItemSelectChange() {
+    const val = document.getElementById("inpItemSelect").value;
+    const wrap = document.getElementById("customItemWrap");
+    if (val.includes("Diğer")) wrap.classList.remove("hidden");
+    else wrap.classList.add("hidden");
+    updateLiveCalc();
+  }
+
+  function suggestNextDay() {
+    const tabRecords = state.records.filter(r => r.tab === state.activeTabId);
+    const maxDay = tabRecords.reduce((m, r) => Math.max(m, Number(r.dayNo || 0)), 0);
+    document.getElementById("inpDay").value = maxDay + 1;
+  }
+
+  function fmtTL(num) {
+    return Number(num || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+  }
+
+  function updateLiveCalc() {
+    const qty = Number(document.getElementById("inpQty").value || 0);
+    const mPrice = Number(document.getElementById("inpMPrice").value || 0);
+    const gbRate = Number(document.getElementById("inpGbRate").value || 0);
+    const dayCost = Number(document.getElementById("inpDayCost").value || 0);
+
+    const itemTL = qty * mPrice * (gbRate / 100);
+    document.getElementById("liveItemTL").textContent = fmtTL(itemTL);
+
+    const draftDrop = state.draftItems.reduce((sum, it) => sum + it.totalTL, 0);
+    const openNet = draftDrop - dayCost;
+    document.getElementById("statOpenDrop").textContent = fmtTL(draftDrop);
+    document.getElementById("statOpenNet").textContent = (openNet >= 0 ? "+" : "") + fmtTL(openNet);
+    document.getElementById("draftCount").textContent = state.draftItems.length;
+  }
+
+  function addItemToDraft() {
+    requireAuth(() => {
+      let name = document.getElementById("inpItemSelect").value;
+      if (name.includes("Diğer")) {
+        name = document.getElementById("inpCustomItem").value.trim() || "Özel İtem";
+      }
+      const qty = Number(document.getElementById("inpQty").value || 1);
+      const mPrice = Number(document.getElementById("inpMPrice").value || 0);
+      const gbRate = Number(document.getElementById("inpGbRate").value || 0);
+      const totalTL = qty * mPrice * (gbRate / 100);
+
+      state.draftItems.push({ name, qty, mPrice, totalTL });
+      renderDraftTags();
+      updateLiveCalc();
+    });
+  }
+
+  function removeDraftItem(idx) {
+    state.draftItems.splice(idx, 1);
+    renderDraftTags();
+    updateLiveCalc();
+  }
+
+  function clearDraft() {
+    state.draftItems = [];
+    document.getElementById("inpDayCost").value = 0;
+    renderDraftTags();
+    updateLiveCalc();
+  }
+
+  function renderDraftTags() {
+    const box = document.getElementById("draftTags");
+    box.innerHTML = state.draftItems.map((it, idx) => `
+      <span class="tag">
+        <b>${it.qty}x ${it.name}</b> (${it.mPrice}M = ${fmtTL(it.totalTL)})
+        <button onclick="removeDraftItem(${idx})" title="Kaldır">×</button>
+      </span>
+    `).join("");
+  }
+
+  function saveDayRecord() {
+    requireAuth(() => {
+      if (state.draftItems.length === 0) {
+        alert("Önce '+ İtemi Güne Ekle' butonuyla en az 1 item ekleyin.");
+        return;
+      }
+      const dayNo = Number(document.getElementById("inpDay").value || 1);
+      const rawDate = document.getElementById("inpDate").value;
+      const dateStr = rawDate ? rawDate.split("-").reverse().join(".") : new Date().toLocaleDateString("tr-TR");
+      const gbRate = Number(document.getElementById("inpGbRate").value || 0);
+      const cost = Number(document.getElementById("inpDayCost").value || 0);
+      const dropTotal = state.draftItems.reduce((s, it) => s + it.totalTL, 0);
+      const netProfit = dropTotal - cost;
+
+      state.records.push({
+        id: String(Date.now()),
+        tab: state.activeTabId,
+        dayNo,
+        date: dateStr,
+        items: [...state.draftItems],
+        dropTotal,
+        cost,
+        netProfit,
+        gbRate
+      });
+
+      persistAll();
+      clearDraft();
+      suggestNextDay();
+      renderFarmTab();
+    });
+  }
+
+  function setSort(sortKey) {
+    state.sortBy = sortKey;
+    document.querySelectorAll(".sort-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.sort === sortKey);
+    });
+    renderFarmTab();
+  }
+
+  function parseDateTR(d) {
+    const parts = String(d).split(".");
+    if (parts.length !== 3) return 0;
+    return new Date(`${parts[2]}-${parts[1]}-${parts[0]}`).getTime() || 0;
+  }
+
+  function renderFarmTab() {
+    const list = state.records.filter(r => r.tab === state.activeTabId);
+    const totalNet = list.reduce((s, r) => s + Number(r.netProfit || 0), 0);
+
+    document.getElementById("statTabNet").textContent = (totalNet >= 0 ? "+" : "") + fmtTL(totalNet);
+    document.getElementById("statSavedDays").textContent = `${list.length} Gün`;
+    updateLiveCalc();
+
+    const sorted = [...list].sort((a, b) => {
+      if (state.sortBy === "day_asc") return a.dayNo - b.dayNo;
+      if (state.sortBy === "profit_desc") return b.netProfit - a.netProfit;
+      return parseDateTR(b.date) - parseDateTR(a.date);
+    });
+
+    const tbody = document.getElementById("recordsTbody");
+    if (sorted.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:20px;">Bu sekmede henüz kayıtlı gün yok.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = sorted.map(r => {
+      const summary = r.items.slice(0, 4).map(i => `${i.qty}x ${i.name}`).join(", ") + (r.items.length > 4 ? `, +${r.items.length - 4} item` : "");
+      const isSel = r.id === state.selectedRowId ? "selected" : "";
+      const netColor = r.netProfit >= 0 ? "var(--accent-green)" : "var(--accent-red)";
+      return `
+        <tr class="${isSel}" onclick="selectRow('${r.id}')" ondblclick="openDetailModal('${r.id}')">
+          <td><b>${r.dayNo}. Gün</b></td>
+          <td>${r.date}</td>
+          <td>${summary}</td>
+          <td>${fmtTL(r.dropTotal)}</td>
+          <td>${fmtTL(r.cost)}</td>
+          <td style="color:${netColor}; font-weight:700;">${r.netProfit >= 0 ? "+" : ""}${fmtTL(r.netProfit)}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function selectRow(id) {
+    state.selectedRowId = id;
+    renderFarmTab();
+  }
+
+  function deleteSelectedRow() {
+    if (!state.selectedRowId) {
+      alert("Silmek için tablodan bir gün satırına tıklayın.");
+      return;
+    }
+    requireAuth(() => {
+      state.records = state.records.filter(r => r.id !== state.selectedRowId);
+      state.selectedRowId = null;
+      persistAll();
+      renderFarmTab();
+    });
+  }
+
+  function resetCurrentTab() {
+    requireAuth(() => {
+      if (!confirm("Bu sekmedeki TÜM kayıtlar silinecek. Onaylıyor musunuz?")) return;
+      state.records = state.records.filter(r => r.tab !== state.activeTabId);
+      persistAll();
+      renderFarmTab();
+    });
+  }
+
+  function openDetailModal(id) {
+    const r = state.records.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById("detailTitle").textContent = `${r.dayNo}. Gün (${r.date}) — Drop & Maliyet Dökümü`;
+    const itemsHtml = r.items.map(i => `<li><b>${i.qty}x ${i.name}</b> — Birim: ${i.mPrice}M | Toplam: <b>${fmtTL(i.totalTL)}</b></li>`).join("");
+    document.getElementById("detailBody").innerHTML = `
+      <p><b>GB Kuru:</b> ${r.gbRate} TL</p>
+      <ul style="margin:8px 0 12px 18px;">${itemsHtml}</ul>
+      <hr style="border-color:var(--border); margin:10px 0;" />
+      <p><b>Drop Toplam:</b> ${fmtTL(r.dropTotal)}</p>
+      <p><b>Günlük Maliyet:</b> ${fmtTL(r.cost)}</p>
+      <p style="font-size:14px; color:var(--accent-green);"><b>Net Kâr:</b> ${r.netProfit >= 0 ? "+" : ""}${fmtTL(r.netProfit)}</p>
+    `;
+    document.getElementById("detailModal").classList.add("open");
+  }
+
+  function calcCharFixedCost() {
+    const premPrice = Number(document.getElementById("premPrice").value || 0);
+    const premDays = Math.max(1, Number(document.getElementById("premDays").value || 30));
+    const genieDaily = Number(document.getElementById("genieDailyPack").value || 0) * Number(document.getElementById("geniePackPrice").value || 0);
+    const hammerDaily = Number(document.getElementById("hammerDailyPack").value || 0) * Number(document.getElementById("hammerPackPrice").value || 0);
+
+    const dailyTotal = (premPrice / premDays) + genieDaily + hammerDaily;
+    window._lastCharDailyCost = Number(dailyTotal.toFixed(2));
+    document.getElementById("charDailyTotalText").textContent = `${fmtTL(dailyTotal)} / Gün`;
+    document.getElementById("costCardDailyFixed").textContent = `${fmtTL(dailyTotal)} / Gün`;
+  }
+
+  function applyFixedCostToFarm() {
+    calcCharFixedCost();
+    document.getElementById("inpDayCost").value = window._lastCharDailyCost;
+    alert(`Günlük sabit karakter gideri (${fmtTL(window._lastCharDailyCost)}) Farm sekmelerindeki 'Gün Maliyet' kutusuna aktarıldı.`);
+  }
+
+  function saveFixedCostAsRecord() {
+    requireAuth(() => {
+      calcCharFixedCost();
+      const charName = document.getElementById("charName").value.trim() || "Karakter";
+      const today = new Date().toLocaleDateString("tr-TR");
+      state.costRecords.push({
+        id: String(Date.now()),
+        date: today,
+        category: "Günlük Sabit Gider (Pre+Genie+Hammer)",
+        note: charName,
+        origText: `${fmtTL(window._lastCharDailyCost)}`,
+        tlAmount: window._lastCharDailyCost
+      });
+      persistAll();
+      renderCostTab();
+    });
+  }
+
+  function addCostRecord() {
+    requireAuth(() => {
+      const rawDate = document.getElementById("costDate").value;
+      const dateStr = rawDate ? rawDate.split("-").reverse().join(".") : new Date().toLocaleDateString("tr-TR");
+      const category = document.getElementById("costCategory").value;
+      const currency = document.getElementById("costCurrency").value;
+      const amount = Number(document.getElementById("costAmount").value || 0);
+      const gbRate = Number(document.getElementById("costGbRate").value || 1200);
+      const note = document.getElementById("costNote").value.trim() || "-";
+
+      if (amount <= 0) {
+        alert("Geçerli bir masraf tutarı girin.");
+        return;
+      }
+
+      const tlAmount = currency === "M" ? amount * (gbRate / 100) : amount;
+      const origText = currency === "M" ? `${amount}M (Kur: ${gbRate})` : fmtTL(amount);
+
+      state.costRecords.push({
+        id: String(Date.now()),
+        date: dateStr,
+        category,
+        note,
+        origText,
+        tlAmount
+      });
+
+      document.getElementById("costAmount").value = 0;
+      document.getElementById("costNote").value = "";
+      persistAll();
+      renderCostTab();
+    });
+  }
+
+  function deleteCostRecord(id) {
+    requireAuth(() => {
+      state.costRecords = state.costRecords.filter(c => c.id !== id);
+      persistAll();
+      renderCostTab();
+    });
+  }
+
+  function resetCostRecords() {
+    requireAuth(() => {
+      if (!confirm("Tüm ekstra masraf kayıtları silinecek. Onaylıyor musunuz?")) return;
+      state.costRecords = [];
+      persistAll();
+      renderCostTab();
+    });
+  }
+
+  function renderCostTab() {
+    calcCharFixedCost();
+    const totalExtraCost = state.costRecords.reduce((s, c) => s + Number(c.tlAmount || 0), 0);
+    const allFarmNet = state.records.reduce((s, r) => s + Number(r.netProfit || 0), 0);
+    const grandNet = allFarmNet - totalExtraCost;
+
+    document.getElementById("costCardTotalExtra").textContent = fmtTL(totalExtraCost);
+    document.getElementById("costCardAllFarmNet").textContent = (allFarmNet >= 0 ? "+" : "") + fmtTL(allFarmNet);
+    document.getElementById("costCardGrandNet").textContent = (grandNet >= 0 ? "+" : "") + fmtTL(grandNet);
+
+    const tbody = document.getElementById("costTbody");
+    if (state.costRecords.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:20px;">Henüz masraf kaydı eklenmedi.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = [...state.costRecords].reverse().map(c => `
+      <tr>
+        <td>${c.date}</td>
+        <td><b>${c.category}</b></td>
+        <td>${c.note}</td>
+        <td>${c.origText}</td>
+        <td style="color:#f87171; font-weight:700;">-${fmtTL(c.tlAmount)}</td>
+        <td><button class="btn btn-red btn-sm" onclick="deleteCostRecord('${c.id}')">Sil</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify({ tabs: state.tabs, records: state.records, costRecords: state.costRecords }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `farm_hesap_kitap_yedek_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    requireAuth(() => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data.tabs) state.tabs = data.tabs;
+          if (data.records) state.records = data.records;
+          if (data.costRecords) state.costRecords = data.costRecords;
+          persistAll();
+          switchTab(state.activeTabId);
+          alert("Yedek başarıyla yüklendi.");
+        } catch (err) {
+          alert("Geçersiz yedek dosyası.");
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  init();
+</script>
+
+<!-- FİREBASE REALTIME DATABASE CANLI BAĞLANTI (onValue + set) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://farming-bc3ca-default-rtdb.europe-west1.firebasedatabase.app";
+
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyChweVOdvSSQDQgzEoiThYJE2yE769BkQk",
+    authDomain: "farming-bc3ca.firebaseapp.com",
+    databaseURL: "https://farming-bc3ca-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "farming-bc3ca",
+    appId: "1:693299256656:web:a27bcb03e801e1c41ea055"
+  };
+
+  const ROOM_ID = "ortak-farm-odasi";
+  const statusEl = document.getElementById("syncStatus");
+
+  const hasConfig = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL);
+
+  if (!hasConfig) {
+    statusEl.textContent = "● Yerel Mod (Firebase Bilgisi Girilmedi)";
+    statusEl.style.color = "#8b9bb4";
+  } else {
+    try {
+      const app = initializeApp(FIREBASE_CONFIG);
+      const db = getDatabase(app);
+      const roomRef = ref(db, `rooms/${ROOM_ID}`);
+
+      window.pushCloudState = async (payload) => {
+        try {
+          statusEl.textContent = "● Kaydediliyor...";
+          statusEl.style.color = "#f59e0b";
+          await set(roomRef, payload);
+          statusEl.textContent = "● Firebase Canlı";
+          statusEl.style.color = "#10b981";
+        } catch (err) {
+          statusEl.textContent = "● Yazma Hatası (Rules)";
+          statusEl.style.color = "#ef4444";
+        }
+      };
+
+      onValue(roomRef, (snapshot) => {
+        statusEl.textContent = "● Firebase Canlı";
+        statusEl.style.color = "#10b981";
+        const cloudData = snapshot.val();
+        if (cloudData) {
+          window.applyCloudState(cloudData);
+        }
+      }, () => {
+        statusEl.textContent = "● Okuma Hatası (Rules)";
+        statusEl.style.color = "#ef4444";
+      });
+    } catch (e) {
+      statusEl.textContent = "● Firebase Hatalı Ayar";
+      statusEl.style.color = "#ef4444";
+    }
+  }
+</script>
+</body>
+</html>
